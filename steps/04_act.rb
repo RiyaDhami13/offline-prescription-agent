@@ -1,7 +1,7 @@
 # 04: the model asks, Ruby acts. Turn step 3's tool call into a call to one of step 2's methods.
 require_relative "03_describe"
 
-TOOLS = %w[list_files read_file write_file run_shell]   # step 2
+TOOLS = %w[list_files read_file write_file run_shell lookup_medicine validate_prescription]      # step 2
 
 def act(call)                                    # one tool call from step 3
   name = call["function"]["name"]

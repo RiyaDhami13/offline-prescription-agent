@@ -15,7 +15,7 @@ end
 
 if $PROGRAM_NAME == __FILE__
   reset_workspace
-  agent("Fix greet.rb. Then add a README.")
-  readme = "#{WORKSPACE}/README.md"
-  puts "\n" + File.read(readme).lines.last(3).join if File.exist?(readme)
+  agent("Validate prescription_raw.txt using the local formulary and generate patient_guide.md.")
+  guide = "#{WORKSPACE}/patient_guide.md"
+  puts "\n" + File.read(guide) if File.exist?(guide)
 end

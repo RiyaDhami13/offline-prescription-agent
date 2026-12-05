@@ -11,25 +11,27 @@ def describe(name, what, *params)
                               required: params } } }
 end
 
-TOOL_SPECS = [                                 # step 2's methods
-  describe("list_files", "List the files in the folder"),
-  describe("read_file",  "Read a file", "path"),
-  describe("write_file", "Create or replace a file", "path", "content"),
-  describe("run_shell",  "Run a command; output and errors come back", "command")
+TOOL_SPECS = [
+  describe("list_files",      "List all files in the workspace folder"),
+  describe("read_file",       "Read a file", "path"),
+  describe("write_file",      "Create or replace a file", "path", "content"),
+  describe("run_shell",       "Run a command; output and errors come back", "command"),
+  describe("lookup_medicine", "Look up medicine details, typical dose, and Nepali notes in the local formulary", "medicine_name"),
+  describe("validate_prescription", "Validate all medicines and check missing dosage/frequency fields in a prescription file", "path")
 ]
 
 SYSTEM = <<~PROMPT
-  You are a coding agent working in a folder. Use the tools; don't guess.
-  See files with list_files. Run a script with: ruby NAME.rb (one
-  command at a time, no &&).
-  Write plain Ruby, no gems. Run your code to check it works. If it
-  fails, read the error and fix it. When you're done, answer briefly.
+  You are Sudur Sathi, an offline rural healthcare prescription validation agent.
+  1. Call validate_prescription with {"path": "prescription_raw.txt"} first.
+  2. Never pass a filename to lookup_medicine.
+  3. Write patient_guide.md using write_file with all sections from SKILL.md, including both English and Nepali guidance and all missing_fields warnings.
+  Answer briefly when finished.
 PROMPT
 
 def start(task)                                  # the job, then the task
   files = list_files({}).split.join(", ")        # step 2: what's here now
   [{ role: "system", content: "#{SYSTEM}Files in the folder: #{files}" },
-   { role: "user", content: task }]
+  { role: "user", content: task }]
 end
 
 if $PROGRAM_NAME == __FILE__
