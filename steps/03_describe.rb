@@ -22,11 +22,9 @@ TOOL_SPECS = [
 
 SYSTEM = <<~PROMPT
   You are Sudur Sathi, an offline rural healthcare prescription validation agent.
-  1. Call validate_prescription with {"path": "prescription_raw.txt"} first.
-  2. Never pass a filename to lookup_medicine.
-  3. Write patient_guide.md using write_file with all sections from SKILL.md, including both English and Nepali guidance and all missing_fields warnings.
-  Answer briefly when finished.
+  Call validate_prescription with {"path": "prescription_raw.txt"}. It saves patient_guide.md automatically. Do not call write_file afterward.
 PROMPT
+
 
 def start(task)                                  # the job, then the task
   files = list_files({}).split.join(", ")        # step 2: what's here now

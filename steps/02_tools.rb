@@ -39,7 +39,11 @@ def validate_prescription(args)
   rx_text = File.read(File.join(WORKSPACE, args["path"]))
   formulary = JSON.parse(File.read(File.join(WORKSPACE, "data/formulary.json")))["medicines"]
 
-  results = rx_text.lines.grep(/^\d+\./).map do |line|
+  verified_lines = []
+  missing_lines = []
+  nepali_lines = []
+
+  rx_text.lines.grep(/^\d+\./).each do |line|
     clean = line.sub(/^\d+\.\s*/, "").strip
     med = formulary.find do |m|
       clean.downcase.include?(m["name"].downcase) ||
@@ -50,15 +54,35 @@ def validate_prescription(args)
     missing << "frequency/times per day" unless clean.match?(/\b(sos|as needed|once|twice|thrice|daily|bd|tds|qid|\d+x)\b/i)
     missing << "duration" unless clean.match?(/\b(\d+\s*days?|sos|as needed)\b/i)
 
-    {
-      raw_line: clean,
-      matched_medicine: med ? med["name"] : "UNKNOWN",
-      formulary_data: med,
-      missing_fields: missing
-    }
-  end
+    if med
+      verified_lines << "- **#{med["name"]}** (`#{clean}`): Typical dose #{med["typical_adult_dose"]}. #{med["food_guidance"]}. *Note:* #{med["max_daily_note"]}"
+      nepali_lines << "- **#{med["name"]}**: #{med["nepali_note"]}"
+    else
+      verified_lines << "- **Unrecognized item** (`#{clean}`): Not found in local formulary."
+    end
 
-  JSON.pretty_generate({ prescription_file: args["path"], items: results })
+    unless missing.empty?
+      missing_lines << "- **`#{clean}`** — Missing: **#{missing.join(", ")}** (Verify with pharmacist/doctor before taking)."
+    end
+  end
+  guide_md = <<~MD
+    # Sudur Sathi — Patient Medication Guide
+
+    ## Verified Medicines & Guidance
+    #{verified_lines.join("\n")}
+
+    ## Missing Details / Pharmacist Check Required
+    #{missing_lines.empty? ? "- None. All dosage and frequency fields present." : missing_lines.join("\n")}
+
+    ## बिरामीको लागि नेपाली निर्देशन (Nepali Instructions)
+    #{nepali_lines.join("\n")}
+
+    ---
+    *Generated offline by Sudur Sathi Local Agent.*
+  MD
+
+  File.write(File.join(WORKSPACE, "patient_guide.md"), guide_md)
+  "Saved workspace/patient_guide.md:\n\n#{guide_md}"
 end
 
 def reset_workspace
@@ -106,13 +130,9 @@ def reset_workspace
   File.write("#{WORKSPACE}/skills/sudur-sathi-guide/SKILL.md", <<~SKILL)
     ---
     name: sudur-sathi-guide
-    description: Validate a prescription and write a bilingual English + Nepali patient_guide.md
+    description: Validate a prescription and generate patient_guide.md
     ---
-    1. Call `validate_prescription` on the prescription file (do NOT read `data/formulary.json` directly).
-    2. Use `write_file` to create `patient_guide.md` containing:
-        - `## Verified Medicines & Guidance` (list each medicine, its dose, food guidance, and `nepali_note` from the tool output)
-        - `## Missing Details / Pharmacist Check Required` (explicitly list any `missing_fields` flagged by the tool—never guess frequencies!)
-        - `## बिरामीको लागि नेपाली निर्देशन` (copy and present the Nepali notes clearly for the patient)
-    End with: Generated offline by Sudur Sathi Local Agent.
+    1. Call `validate_prescription` with `{"path": "prescription_raw.txt"}`. It saves `patient_guide.md` automatically.
+    2. Do NOT call `write_file` afterward.
   SKILL
 end

@@ -3,7 +3,7 @@ require "net/http"
 require "json"
 
 BASE  = ENV.fetch("LLM_URL", "http://localhost:11434/v1")
-MODEL = ENV.fetch("LLM_MODEL", "gemma4:12b-mlx")
+MODEL = ENV.fetch("LLM_MODEL", "qwen2.5:3b-mlx")
 
 def ask(messages, tools: nil)
   body = { model: MODEL, messages: messages, tools: tools,
