@@ -65,6 +65,7 @@ def validate_prescription(args)
       missing_lines << "- **`#{clean}`** — Missing: **#{missing.join(", ")}** (Verify with pharmacist/doctor before taking)."
     end
   end
+
   guide_md = <<~MD
     # Sudur Sathi — Patient Medication Guide
 
